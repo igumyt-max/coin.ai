@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COIN.AI | Unlimited Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #05060A;
+            --neon-cyan: #00F5FF;
+            --neon-gold: #FFD700;
+            --neon-purple: #8A2EFF;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Space Grotesk', sans-serif;
+            overflow: hidden; /* Clean, single-screen experience */
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+        }
+
+        .text-gradient {
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-gold), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        .glow-sphere {
+            position: absolute;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(0, 245, 255, 0.07) 0%, rgba(138, 46, 255, 0.03) 50%, rgba(0,0,0,0) 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Animated scanner line effect for the slogan */
+        .slogan-box::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 1px;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 15px var(--neon-cyan);
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+    <div class="glow-sphere"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 px-6 py-6">
+        <div class="max-w-7xl mx-auto flex justify-between items-center glass px-8 py-4">
+            <div class="text-2xl font-bold tracking-tighter">
+                <span class="text-[#FFD700]">COIN</span><span class="text-[#00F5FF]">.AI</span>
+            </div>
+            <div class="flex gap-6 items-center">
+                <div class="hidden md:block px-4 py-1 border border-white/10 rounded-full text-[10px] uppercase tracking-[0.2em] text-gray-400">
+                    Protocol Status: <span class="text-[#00F5FF] animate-pulse">Online</span>
+                </div>
+                <button class="px-6 py-2 bg-white text-black font-black rounded-full hover:bg-[#00F5FF] transition-all hover:scale-105">
+                    BUY $COIN.AI
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <section class="relative min-h-screen flex flex-col items-center justify-center px-6">
+        <div class="hero-content text-center max-w-5xl">
+            
+            <!-- Slogan -->
+            <div class="inline-block glass slogan-box px-6 py-2 mb-8 relative overflow-hidden">
+                <span class="text-sm font-bold tracking-[0.3em] text-[#00F5FF] uppercase">
+                    Futuristics of Ai = Unlimited
+                </span>
+            </div>
+
+            <h1 class="text-7xl md:text-9xl font-black mb-4 leading-tight tracking-tighter">
+                <span class="text-gradient uppercase">COIN.AI</span>
+            </h1>
+
+            <!-- Central 3D Coin Space -->
+            <div class="h-[380px] md:h-[480px]"></div>
+
+            <!-- Tax Section Integrated into UI -->
+            <div class="flex flex-col items-center gap-6">
+                <div class="glass px-12 py-4 border border-[#FFD700]/20 group hover:border-[#FFD700]/50 transition-all">
+                    <p class="text-[10px] uppercase tracking-[0.4em] text-gray-500 mb-1">Transaction Protocol</p>
+                    <p class="text-4xl font-mono font-bold text-[#FFD700]">0% TAX</p>
+                </div>
+                
+                <p class="text-gray-500 text-xs uppercase tracking-widest max-w-xs opacity-60 font-light">
+                    Zero friction. Total intelligence. Built for the decentralized future.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        let scene, camera, renderer, coinGroup, particles;
+
+        function initThree() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            coinGroup = new THREE.Group();
+            scene.add(coinGroup);
+
+            const loader = new THREE.TextureLoader();
+            // Ensure you have 'coin-logo.png' in your folder
+            loader.load('coin-logo.png', (texture) => {
+                const geometry = new THREE.CylinderGeometry(2.3, 2.3, 0.2, 64);
+                const faceMaterial = new THREE.MeshStandardMaterial({ 
+                    map: texture, 
+                    metalness: 0.8, 
+                    roughness: 0.2,
+                    transparent: true 
+                });
+                const sideMaterial = new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 1 });
+                const mesh = new THREE.Mesh(geometry, [sideMaterial, faceMaterial, faceMaterial]);
+                mesh.rotation.x = Math.PI / 2;
+                coinGroup.add(mesh);
+            }, undefined, (err) => {
+                // Fallback geometry if image is missing
+                const fallback = new THREE.TorusKnotGeometry(1.5, 0.4, 100, 16);
+                coinGroup.add(new THREE.Mesh(fallback, new THREE.MeshStandardMaterial({ color: 0xFFD700, wireframe: true })));
+            });
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+            const p1 = new THREE.PointLight(0x00F5FF, 2); p1.position.set(5, 5, 5); scene.add(p1);
+            const p2 = new THREE.PointLight(0xFFD700, 2); p2.position.set(-5, -5, 5); scene.add(p2);
+
+            camera.position.z = 6;
+
+            // Ambient Particles
+            const pGeometry = new THREE.BufferGeometry();
+            const posArray = new Float32Array(1000 * 3);
+            for(let i=0; i < 1000 * 3; i++) posArray[i] = (Math.random() - 0.5) * 20;
+            pGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particles = new THREE.Points(pGeometry, new THREE.PointsMaterial({ size: 0.005, color: 0x00F5FF }));
+            scene.add(particles);
+
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            coinGroup.rotation.y += 0.012;
+            coinGroup.position.y = Math.sin(Date.now() * 0.001) * 0.1;
+            particles.rotation.y += 0.0005;
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth) - 0.5;
+            const y = (e.clientY / window.innerHeight) - 0.5;
+            gsap.to(coinGroup.rotation, { x: y * 0.3, z: x * 0.15, duration: 1 });
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        initThree();
+        gsap.from(".hero-content", { opacity: 0, scale: 0.9, duration: 2, ease: "power4.out" });
+    </script>
+</body>
+</html>
